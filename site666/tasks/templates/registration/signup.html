@@ -1,0 +1,30 @@
+{% extends 'tasks/base.html' %}
+
+{% block title %}Реєстрація{% endblock %}
+{% block page_title %}Новий користувач{% endblock %}
+
+{% block content %}
+<section class="auth-page">
+    <div class="auth-visual">
+        <span class="eyebrow">Create account</span>
+        <h2>Створіть профіль для роботи із задачами</h2>
+        <p>Користувач отримує власні задачі, може коментувати записи та керувати тим, що сам створив</p>
+    </div>
+    <div class="auth-card">
+        <h2>Реєстрація</h2>
+        <form method="post">
+            {% csrf_token %}
+            {% for field in form %}
+                <div class="mb-3">
+                    <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                    {{ field }}
+                    {% for error in field.errors %}
+                        <div class="text-danger small">{{ error }}</div>
+                    {% endfor %}
+                </div>
+            {% endfor %}
+            <button class="btn btn-primary w-100" type="submit">Створити акаунт</button>
+        </form>
+    </div>
+</section>
+{% endblock %}

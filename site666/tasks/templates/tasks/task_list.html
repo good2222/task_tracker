@@ -1,0 +1,107 @@
+{% extends 'tasks/base.html' %}
+
+{% block title %}Завдання | PyNotes{% endblock %}
+{% block page_title %}Панель керування завданнями{% endblock %}
+
+{% block content %}
+<section class="hero-panel">
+    <div>
+        <span class="eyebrow">Робочий простір</span>
+        <h2>Плануйте задачі, слідкуйте за дедлайнами і ведіть обговорення в одному місці</h2>
+        <p>Створюйте завдання, визначайте пріоритети, змінюйте статуси та додавайте коментарі під час роботи</p>
+    </div>
+    <a class="btn btn-light btn-lg" href="{% url 'task_create' %}">Створити задачу</a>
+</section>
+
+<section class="stats-grid">
+    <div class="stat-box">
+        <span>Усього</span>
+        <strong>{{ total_tasks }}</strong>
+    </div>
+    <div class="stat-box">
+        <span>Активні</span>
+        <strong>{{ active_tasks }}</strong>
+    </div>
+    <div class="stat-box">
+        <span>Виконані</span>
+        <strong>{{ done_tasks }}</strong>
+    </div>
+    <div class="stat-box warning">
+        <span>Прострочені</span>
+        <strong>{{ late_tasks }}</strong>
+    </div>
+</section>
+
+<section class="workspace-grid compact">
+    <div class="task-column">
+        <form class="filter-panel" method="get">
+            <div>
+                <label class="form-label">Статус</label>
+                <select class="form-select" name="status">
+                    <option value="">Усі статуси</option>
+                    {% for value, label in status_choices %}
+                        <option value="{{ value }}" {% if selected_status == value %}selected{% endif %}>{{ label }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div>
+                <label class="form-label">Пріоритет</label>
+                <select class="form-select" name="priority">
+                    <option value="">Усі пріоритети</option>
+                    {% for value, label in priority_choices %}
+                        <option value="{{ value }}" {% if selected_priority == value %}selected{% endif %}>{{ label }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div>
+                <label class="form-label">Дедлайн до</label>
+                <input class="form-control" type="date" name="deadline" value="{{ selected_deadline }}">
+            </div>
+            <div class="filter-actions">
+                <button class="btn btn-primary" type="submit">Застосувати</button>
+                <a class="btn btn-outline-dark" href="{% url 'task_list' %}">Очистити</a>
+            </div>
+        </form>
+
+        <div class="task-list">
+            {% for task in tasks %}
+                <article class="task-card">
+                    <div class="task-card-head">
+                        <div>
+                            <span class="status-dot status-{{ task.status }}"></span>
+                            <span class="task-status">{{ task.get_status_display }}</span>
+                        </div>
+                        <span class="priority priority-{{ task.priority }}">{{ task.get_priority_display }}</span>
+                    </div>
+                    <h3><a href="{{ task.get_absolute_url }}">{{ task.title }}</a></h3>
+                    <p>{{ task.description|truncatewords:26 }}</p>
+                    <div class="task-meta">
+                        <span>Автор: {{ task.author.username }}</span>
+                        <span>до {{ task.due_date|date:'d.m.Y' }}</span>
+                    </div>
+                </article>
+            {% empty %}
+                <div class="empty-state">
+                    <h3>Завдань поки немає</h3>
+                    <p>Створіть першу задачу і вона з'явиться у цьому списку.</p>
+                    <a class="btn btn-primary" href="{% url 'task_create' %}">Додати задачу</a>
+                </div>
+            {% endfor %}
+        </div>
+
+        {% if is_paginated %}
+            <nav class="mt-4">
+                <ul class="pagination">
+                    {% if page_obj.has_previous %}
+                        <li class="page-item"><a class="page-link" href="?page={{ page_obj.previous_page_number }}">Назад</a></li>
+                    {% endif %}
+                    <li class="page-item active"><span class="page-link">{{ page_obj.number }}</span></li>
+                    {% if page_obj.has_next %}
+                        <li class="page-item"><a class="page-link" href="?page={{ page_obj.next_page_number }}">Далі</a></li>
+                    {% endif %}
+                </ul>
+            </nav>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

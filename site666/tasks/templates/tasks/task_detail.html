@@ -1,0 +1,57 @@
+{% extends 'tasks/base.html' %}
+
+{% block title %}{{ task.title }}{% endblock %}
+{% block page_title %}Деталі завдання{% endblock %}
+
+{% block content %}
+<section class="detail-layout">
+    <article class="detail-card">
+        <div class="detail-head">
+            <div>
+                <span class="task-status">{{ task.get_status_display }}</span>
+                <h2>{{ task.title }}</h2>
+            </div>
+            <span class="priority priority-{{ task.priority }}">{{ task.get_priority_display }}</span>
+        </div>
+        <p class="detail-text">{{ task.description|linebreaks }}</p>
+        <div class="detail-meta">
+            <span>Автор: {{ task.author.username }}</span>
+            <span>Дедлайн: {{ task.due_date|date:'d.m.Y' }}</span>
+            <span>Створено: {{ task.created_at|date:'d.m.Y H:i' }}</span>
+        </div>
+        {% if user == task.author or user.is_staff %}
+            <div class="detail-actions">
+                <a class="btn btn-primary" href="{% url 'task_update' task.pk %}">Редагувати</a>
+                <a class="btn btn-outline-danger" href="{% url 'task_delete' task.pk %}">Видалити</a>
+            </div>
+        {% endif %}
+    </article>
+
+    <aside class="comment-panel">
+        <h3>Додати коментар</h3>
+        <form method="post">
+            {% csrf_token %}
+            {{ comment_form.as_p }}
+            <button class="btn btn-primary w-100" type="submit">Надіслати</button>
+        </form>
+    </aside>
+</section>
+
+<section class="comments-feed">
+    <h3>Обговорення</h3>
+    {% for comment in task.comments.all %}
+        <article class="comment-card">
+            <div class="comment-top">
+                <strong>{{ comment.author.username }}</strong>
+                <span>{{ comment.created_at|date:'d.m.Y H:i' }}</span>
+            </div>
+            <div>{{ comment.text|linebreaks }}</div>
+        </article>
+    {% empty %}
+        <div class="empty-state small">
+            <h3>Коментарів ще немає</h3>
+            <p>Додайте перше повідомлення для обговорення задачі</p>
+        </div>
+    {% endfor %}
+</section>
+{% endblock %}

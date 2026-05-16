@@ -1,0 +1,19 @@
+{% extends 'tasks/base.html' %}
+
+{% block title %}Видалення{% endblock %}
+{% block page_title %}Підтвердження видалення{% endblock %}
+
+{% block content %}
+<section class="danger-page">
+    <div class="danger-card">
+        <span class="eyebrow">Danger zone</span>
+        <h2>Видалити завдання?</h2>
+        <p>Завдання “{{ object.title }}” буде видалено разом із коментарями, цю дію не можна скасувати через інтерфейс</p>
+        <form method="post" class="d-flex gap-2">
+            {% csrf_token %}
+            <button class="btn btn-danger" type="submit">Так, видалити</button>
+            <a class="btn btn-outline-dark" href="{{ object.get_absolute_url }}">Скасувати</a>
+        </form>
+    </div>
+</section>
+{% endblock %}
